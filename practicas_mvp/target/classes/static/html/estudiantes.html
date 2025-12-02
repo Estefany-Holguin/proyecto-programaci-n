@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <title>Estudiantes</title>
+    <link rel="stylesheet" href="../css/styles.css">
+</head>
+<body>
+<div class="header">
+    <nav class="container">
+        <a href="/html/home.html">Inicio</a>
+        <a href="/html/estudiantes.html">Estudiantes</a>
+        <a href="/html/empresas.html">Empresas</a>
+        <a href="/html/vacantes.html">Vacantes</a>
+        <a href="/html/postulaciones.html">Postulaciones</a>
+        <a style="float:right" href="/logout">Cerrar sesión</a>
+    </nav>
+</div>
+
+<div class="container">
+    <h2>Registrar Estudiante</h2>
+    <form id="formEstudiante">
+        <input type="text" id="nombre" placeholder="Nombre" required>
+        <input type="text" id="correo" placeholder="Correo" required>
+        <input type="text" id="programa" placeholder="Programa" required>
+        <button type="submit">Guardar</button>
+    </form>
+
+    <h3>Lista de Estudiantes</h3>
+    <div id="lista"></div>
+</div>
+
+<script>
+    async function loadEstudiantes(){
+        const res = await fetch('/api/estudiantes');
+        const data = await res.json();
+        let html = '<table class="table"><tr><th>Nombre</th><th>Correo</th><th>Programa</th><th>Acciones</th></tr>';
+        data.forEach(e => {
+            html += `<tr>
+                  <td>${e.nombre}</td>
+                  <td>${e.correo}</td>
+                  <td>${e.programa}</td>
+                  <td>
+                    <button onclick="del(${e.id})">Eliminar</button>
+                  </td>
+                 </tr>`;
+        });
+        html += '</table>';
+        document.getElementById('lista').innerHTML = html;
+    }
+
+    async function del(id){
+        if(!confirm('Eliminar?')) return;
+        await fetch('/api/estudiantes/' + id, { method: 'DELETE' });
+        loadEstudiantes();
+    }
+
+    document.getElementById('formEstudiante').addEventListener('submit', async function(e){
+        e.preventDefault();
+        const payload = {
+            nombre: document.getElementById('nombre').value,
+            correo: document.getElementById('correo').value,
+            programa: document.getElementById('programa').value
+        };
+        await fetch('/api/estudiantes', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+        });
+        document.getElementById('formEstudiante').reset();
+        loadEstudiantes();
+    });
+
+    // inicial
+    loadEstudiantes();
+</script>
+</body>
+</html>

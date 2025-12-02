@@ -1,0 +1,37 @@
+body{font-family:Arial;}
+
+
+/* styles.css - sencillo */
+body {
+    font-family: Arial, Helvetica, sans-serif;
+    background: #f2f6fb;
+    margin: 0;
+    padding: 0;
+}
+
+.header {
+    background: #2b6cb0;
+    color: white;
+    padding: 14px 20px;
+}
+
+.container {
+    max-width: 960px;
+    margin: 20px auto;
+    background: #fff;
+    padding: 18px;
+    border-radius: 8px;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.08);
+}
+
+.login-box { max-width: 360px; margin: 50px auto; padding: 20px; background: #fff; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.1); }
+input[type="text"], input[type="password"], select, textarea {
+    width: 100%; padding: 8px; margin: 8px 0; box-sizing: border-box;
+}
+button { padding: 10px 14px; border: none; background: #2b6cb0; color: white; border-radius: 4px; cursor: pointer; }
+button:hover { opacity: 0.95; }
+nav a { margin-right: 10px; color: white; text-decoration: none; }
+.table { width: 100%; border-collapse: collapse; margin-top: 12px; }
+.table th, .table td { border: 1px solid #ddd; padding: 8px; }
+.table th { background: #f4f6f8; }
+.footer { text-align:center; font-size: 13px; color: #666; margin-top: 12px; }

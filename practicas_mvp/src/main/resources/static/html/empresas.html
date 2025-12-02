@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <title>Empresas</title>
+    <link rel="stylesheet" href="../css/styles.css">
+</head>
+<body>
+<div class="header">
+    <nav class="container">
+        <a href="/html/home.html">Inicio</a>
+        <a href="/html/estudiantes.html">Estudiantes</a>
+        <a href="/html/empresas.html">Empresas</a>
+        <a href="/html/vacantes.html">Vacantes</a>
+        <a href="/html/postulaciones.html">Postulaciones</a>
+        <a style="float:right" href="/logout">Cerrar sesión</a>
+    </nav>
+</div>
+
+<div class="container">
+    <h2>Registrar Empresa</h2>
+    <form id="formEmpresa">
+        <input type="text" id="nombre" placeholder="Nombre" required>
+        <input type="text" id="nit" placeholder="NIT" required>
+        <input type="text" id="sector" placeholder="Sector" required>
+        <button type="submit">Guardar</button>
+    </form>
+
+    <h3>Lista de Empresas</h3>
+    <div id="lista"></div>
+</div>
+
+<script>
+    async function load(){
+        const res = await fetch('/api/empresas');
+        const data = await res.json();
+        let html = '<table class="table"><tr><th>Nombre</th><th>NIT</th><th>Sector</th><th>Acciones</th></tr>';
+        data.forEach(e => {
+            html += `<tr>
+                <td>${e.nombre}</td>
+                <td>${e.nit}</td>
+                <td>${e.sector}</td>
+                <td><button onclick="del(${e.id})">Eliminar</button></td>
+               </tr>`;
+        });
+        html += '</table>';
+        document.getElementById('lista').innerHTML = html;
+    }
+
+    async function del(id){
+        if(!confirm('Eliminar?')) return;
+        await fetch('/api/empresas/' + id, { method: 'DELETE' });
+        load();
+    }
+
+    document.getElementById('formEmpresa').addEventListener('submit', async function(e){
+        e.preventDefault();
+        const payload = {
+            nombre: document.getElementById('nombre').value,
+            nit: document.getElementById('nit').value,
+            sector: document.getElementById('sector').value
+        };
+        await fetch('/api/empresas', {
+            method: 'POST',
+            headers: {'Content-Type':'application/json'},
+            body: JSON.stringify(payload)
+        });
+        this.reset();
+        load();
+    });
+
+    load();
+</script>
+</body>
+</html>

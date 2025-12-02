@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <title>Postulaciones</title>
+    <link rel="stylesheet" href="../css/styles.css">
+</head>
+<body>
+<div class="header">
+    <nav class="container">
+        <a href="/html/home.html">Inicio</a>
+        <a href="/html/estudiantes.html">Estudiantes</a>
+        <a href="/html/empresas.html">Empresas</a>
+        <a href="/html/vacantes.html">Vacantes</a>
+        <a href="/html/postulaciones.html">Postulaciones</a>
+        <a style="float:right" href="/logout">Cerrar sesión</a>
+    </nav>
+</div>
+
+<div class="container">
+    <h2>Registrar Postulación</h2>
+    <form id="formPost">
+        <select id="estSelect"></select>
+        <select id="vacSelect"></select>
+        <button type="submit">Postular</button>
+    </form>
+
+    <h3>Lista de Postulaciones</h3>
+    <div id="lista"></div>
+</div>
+
+<script>
+    async function loadSelects(){
+        const ests = await (await fetch('/api/estudiantes')).json();
+        const vacs = await (await fetch('/api/vacantes')).json();
+        const estSel = document.getElementById('estSelect');
+        const vacSel = document.getElementById('vacSelect');
+        estSel.innerHTML = '';
+        vacSel.innerHTML = '';
+        ests.forEach(e => {
+            const o = document.createElement('option');
+            o.value = e.id;
+            o.text = e.nombre;
+            estSel.appendChild(o);
+        });
+        vacs.forEach(v => {
+            const o = document.createElement('option');
+            o.value = v.id;
+            o.text = v.titulo + (v.empresa ? ' ('+v.empresa.nombre+')' : '');
+            vacSel.appendChild(o);
+        });
+    }
+
+    async function load(){
+        const data = await (await fetch('/api/postulaciones')).json();
+        let html = '<table class="table"><tr><th>Estudiante</th><th>Vacante</th><th>Fecha</th><th>Acciones</th></tr>';
+        data.forEach(p => {
+            html += `<tr>
+                <td>${p.estudiante ? p.estudiante.nombre : ''}</td>
+                <td>${p.vacante ? p.vacante.titulo : ''}</td>
+                <td>${p.fecha}</td>
+                <td><button onclick="del(${p.id})">Eliminar</button></td>
+               </tr>`;
+        });
+        html += '</table>';
+        document.getElementById('lista').innerHTML = html;
+    }
+
+    async function del(id){
+        if(!confirm('Eliminar?')) return;
+        await fetch('/api/postulaciones/' + id, { method: 'DELETE' });
+        load();
+    }
+
+    document.getElementById('formPost').addEventListener('submit', async function(e){
+        e.preventDefault();
+        const payload = {
+            estudiante: { id: parseInt(document.getElementById('estSelect').value) },
+            vacante: { id: parseInt(document.getElementById('vacSelect').value) }
+        };
+        await fetch('/api/postulaciones', {
+            method: 'POST',
+            headers: {'Content-Type':'application/json'},
+            body: JSON.stringify(payload)
+        });
+        load();
+    });
+
+    loadSelects();
+    load();
+</script>
+</body>
+</html>

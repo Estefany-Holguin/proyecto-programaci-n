@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <title>Vacantes</title>
+    <link rel="stylesheet" href="../css/styles.css">
+</head>
+<body>
+<div class="header">
+    <nav class="container">
+        <a href="/html/home.html">Inicio</a>
+        <a href="/html/estudiantes.html">Estudiantes</a>
+        <a href="/html/empresas.html">Empresas</a>
+        <a href="/html/vacantes.html">Vacantes</a>
+        <a href="/html/postulaciones.html">Postulaciones</a>
+        <a style="float:right" href="/logout">Cerrar sesión</a>
+    </nav>
+</div>
+
+<div class="container">
+    <h2>Registrar Vacante</h2>
+    <form id="formVacante">
+        <input type="text" id="titulo" placeholder="Título" required>
+        <textarea id="descripcion" placeholder="Descripción"></textarea>
+        <textarea id="requisitos" placeholder="Requisitos"></textarea>
+        <select id="empresaSelect"></select>
+        <button type="submit">Guardar</button>
+    </form>
+
+    <h3>Lista de Vacantes</h3>
+    <div id="lista"></div>
+</div>
+
+<script>
+    async function loadEmpresas(){
+        const res = await fetch('/api/empresas');
+        const empresas = await res.json();
+        const sel = document.getElementById('empresaSelect');
+        sel.innerHTML = '';
+        empresas.forEach(e => {
+            const opt = document.createElement('option');
+            opt.value = e.id;
+            opt.text = e.nombre;
+            sel.appendChild(opt);
+        });
+    }
+
+    async function load(){
+        const res = await fetch('/api/vacantes');
+        const data = await res.json();
+        let html = '<table class="table"><tr><th>Título</th><th>Empresa</th><th>Acciones</th></tr>';
+        data.forEach(v => {
+            html += `<tr>
+                <td>${v.titulo}</td>
+                <td>${v.empresa ? v.empresa.nombre : ''}</td>
+                <td><button onclick="del(${v.id})">Eliminar</button></td>
+               </tr>`;
+        });
+        html += '</table>';
+        document.getElementById('lista').innerHTML = html;
+    }
+
+    async function del(id){
+        if(!confirm('Eliminar?')) return;
+        await fetch('/api/vacantes/' + id, { method: 'DELETE' });
+        load();
+    }
+
+    document.getElementById('formVacante').addEventListener('submit', async function(e){
+        e.preventDefault();
+        const payload = {
+            titulo: document.getElementById('titulo').value,
+            descripcion: document.getElementById('descripcion').value,
+            requisitos: document.getElementById('requisitos').value,
+            empresa: { id: parseInt(document.getElementById('empresaSelect').value) }
+        };
+        await fetch('/api/vacantes', {
+            method: 'POST',
+            headers: {'Content-Type':'application/json'},
+            body: JSON.stringify(payload)
+        });
+        this.reset();
+        load();
+    });
+
+    loadEmpresas();
+    load();
+</script>
+</body>
+</html>
